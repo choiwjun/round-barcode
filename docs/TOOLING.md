@@ -20,12 +20,27 @@ pass, do not commit"). A separate AI agent (OpenBot) reviewed each diff and re-r
 Each run took about two minutes. Junie's own usage report for all three runs (two sessions) totals less
 than $0.55.
 
+## JetBrains Air (desktop app)
+
+JetBrains Air 262.1102.13 ran on the same Linux server, signed in with a JetBrains account (All
+Products Pack). The repo was opened as an Air project and trusted. One task ran in Air with the
+**Junie** agent, model **Claude Sonnet 5.5 (High)**, permission mode **Full Access**. Air read
+`.junie/guidelines.md` from the repo, as Junie CLI did.
+
+| Task | What Junie did in Air | How the result was checked | Commit |
+|---|---|---|---|
+| "Copy note" button | Added `habitNote(sentence, h)` to `web/model.js` (pure, no DOM): the habit sentence, rate, sample sizes, win rate, evidence badge and one line per evidence round. Added two synthetic tests. Added a `copy-note` button to the evidence panel; `renderEvidence` copies the note and shows "Copied" or "Copy failed" for 1.5 s. Pulled the card's group/scope logic into a `habitScope()` helper so the note and the card use the same sentence. | Air's *Task Changes* view showed the 4 changed files (+67 −6) before anything was staged. The reviewer re-ran `npm test` (11 pass) and `npm run test:py` (6 pass). Junie's own report said it had not clicked the button, so the reviewer did: with FlyQuest Red on Haven (defense), the button showed "Copied", went back to "Copy note" after 1.5 s, and the copied text started with the same sentence as the habit card. No data files changed. | `49cfece` |
+
+Air was used for the task, the diff review and the agent's report. The commit itself was made outside
+Air, by the reviewer, after the checks above. Air showed a banner that the app is moving into
+JetBrains IDEs from 2026.3.
+
 ## Other tools
 
 - **The first version of the app** (the pipeline, the model, the UI and `docs/METHODOLOGY.md`) was
   written with a general AI coding agent, outside a JetBrains IDE. Commits `7720876` and `dc3c664`.
 - **Node's built-in test runner and Python `unittest`** run all tests. There is no build step.
 
-## Not used yet
+## Not used
 
-- A JetBrains IDE (WebStorm or PyCharm) and JetBrains Air have not been used on this repo so far.
+- A JetBrains IDE (WebStorm or PyCharm) was not used on this repo.

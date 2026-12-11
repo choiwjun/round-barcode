@@ -8,7 +8,7 @@ Before a match, a VALORANT coach scrubs hours of VOD to answer two questions: *h
 - **Tempo groups.** Attack rounds are grouped by when the spike goes down: *Fast hit* (by 0:35), *Default* (0:35–1:05), *Late exec* (after 1:05) or *No plant*. The groups don't depend on the map, so even a small sample gives readable numbers. Pick a map and each group splits by bomb site.
 - **Utility map.** Click a group to see where the team's utility came from in the opening 20 seconds, in the buy phase, or later.
 - **Habits.** The app finds the spots that repeat: the same agent, the same ability, from the same place, in at least half of the rounds. Each card says how many rounds back it up, such as *"Viper uses Toxic Screen from the marked spot in the buy phase in 97% of Split attack rounds (75 of 77 rounds, 7 matches)"*.
-- **Evidence rounds.** Every habit lists its rounds by date, opponent, map and round number, so the coach can jump to them in the VOD.
+- **Evidence rounds.** Every habit lists its rounds by date, opponent, map and round number, so the coach can jump to them in the VOD. **Copy note** puts the habit, its sample sizes and its rounds on the clipboard as plain text for a scouting doc (full app).
 - **Operator profile.** Who gets kills with the Operator, in how many rounds, and where from (marks on the map).
 - **Defense view.** The same screen for the defense side: where opponents planted against this team, and the setups this team places during the buy phase.
 
@@ -66,6 +66,10 @@ npm run build:demo                        # aggregates-only demo in build/demo-s
 ```
 
 `?team=<GRID team id>&map=lotus&side=def&agent=sova` opens a team, a map, a side and an agent filter directly. Cloud9 GC is team `3429`.
+
+## How it was built
+
+JetBrains Junie wrote most changes after the first version: three runs in Junie CLI (pipeline tests, a bug fix, the Agent filter) and one task in the JetBrains Air desktop app (Copy note). Each diff was reviewed and re-tested before commit. Details: [docs/TOOLING.md](docs/TOOLING.md) and [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 ## Data license
 

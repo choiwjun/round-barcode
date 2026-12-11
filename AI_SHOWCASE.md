@@ -1,9 +1,10 @@
 # How Junie helped build Round Barcode
 
-Round Barcode is a VALORANT scouting tool built on GRID match data. This page shows how Junie CLI
-worked on it: what it was asked, what came back, and what was checked before the change was accepted.
+Round Barcode is a VALORANT scouting tool built on GRID match data. This page shows how Junie
+worked on it, first as Junie CLI and then inside the JetBrains Air desktop app: what it was asked,
+what came back, and what was checked before the change was accepted.
 
-Who did what: Junie CLI wrote the changes. A separate AI agent (OpenBot) wrote the briefs, reviewed
+Who did what: Junie wrote the changes. A separate AI agent (OpenBot) wrote the briefs, reviewed
 each diff, re-ran the checks and made the commits. No person reviewed the diffs line by line.
 
 ## Setup: rules first
@@ -47,11 +48,26 @@ synthetic test.
 **Checked:** in the browser, `?team=3429&agent=sova` opens Cloud9 GC with "Sova (42)" selected. The
 view narrows to 24 attack rounds, and switching team resets the filter.
 
+## 4. A feature in JetBrains Air: "Copy note"
+
+**Asked (in Air, Junie agent, Claude Sonnet 5.5):** a button that copies the selected habit as plain
+text for a scouting doc. A pure `habitNote()` in `web/model.js`, synthetic tests, the button in the
+evidence panel, "Copied"/"Copy failed" for 1.5 s, and "follow `.junie/guidelines.md`, make no commits".
+
+**Junie:** the function, two tests, the button and its wiring. It noticed the card sentence was built
+inline in `renderHabits`, so it moved the group/scope logic into a `habitScope()` helper and used it in
+both places. The note can never disagree with the card.
+
+**Checked:** Air's *Task Changes* view gave a per-file diff before staging. Junie's report said
+plainly that it had not clicked the button. The reviewer clicked it in a browser with real data: the
+label changed to "Copied" and back after 1.5 s, and the note's first line matched the habit card.
+Tests: 11 JS and 6 Python pass. Commit `49cfece`.
+
 ## What worked
 
 - **Short, testable briefs.** Each task named its files, its tests and "do not commit". Each one took
   Junie about two minutes.
 - **Guidelines as guardrails.** The data rules lived in `.junie/guidelines.md`, not in every prompt.
-  None of the three runs (two sessions) touched data files.
+  None of the four runs (two CLI sessions, one Air task) touched data files.
 - **A separate check keeps the last word.** Junie's own summary said "tests pass despite warnings".
   Accepting that would have hidden a NaN bug. The reviewer re-ran the tests strictly instead.
