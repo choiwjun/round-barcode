@@ -14,8 +14,6 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 
-import zstandard
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = pathlib.Path(os.environ.get("STL_DATA_DIR", ROOT.parent / "grid-data"))
 OUT = ROOT / "build" / "rounds"
@@ -33,6 +31,7 @@ def ts(s):
 
 
 def read_zst(path):
+    import zstandard
     with zstandard.open(path, "rt", encoding="utf-8") as f:
         yield from f
 
@@ -63,6 +62,10 @@ def game_of(state, game_id):
 def extract_series(row):
     sid = row["series_id"]
     supp = supplement_positions(sid)
+    return process_series(row, read_zst(DATA / row["file"]), supp)
+
+
+def process_series(row, lines, supp):
     rounds, rolled_back = [], set()
     game = None      # {id, map, patch}
     rnd = None       # round being built
@@ -73,7 +76,7 @@ def extract_series(row):
             rounds.append(rnd)
         rnd = None
 
-    for line in read_zst(DATA / row["file"]):
+    for line in lines:
         if not any(w in line for w in WANTED):
             continue
         env = json.loads(line)

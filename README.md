@@ -50,7 +50,8 @@ python pipeline/extract.py --jobs 2       # all VALORANT series, about 20 minute
 # or one event: python pipeline/extract.py --filter "Game Changers NA - Split 2 2026"
 python pipeline/aggregate.py              # writes web/data/
 npm run serve                             # http://localhost:8731/?team=3429
-npm test
+npm test                                  # web model tests
+npm run test:py                           # pipeline tests
 ```
 
 `?team=<GRID team id>&map=lotus&side=def` opens a team, a map and a side directly. Cloud9 GC is team `3429`.

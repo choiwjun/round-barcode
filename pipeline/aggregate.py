@@ -79,7 +79,7 @@ def build_maps(rounds):
     for m, p in pts.items():
         a = np.array(p)
         lo, hi = np.percentile(a, 0.2, axis=0), np.percentile(a, 99.8, axis=0)
-        span = float(max(hi - lo)) * 1.04
+        span = max(float(max(hi - lo)) * 1.04, 1000)
         mid = (lo + hi) / 2
         frame = {"x0": float(mid[0] - span / 2), "y0": float(mid[1] - span / 2),
                  "x1": float(mid[0] + span / 2), "y1": float(mid[1] + span / 2)}
