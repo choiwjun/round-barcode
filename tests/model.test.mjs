@@ -6,11 +6,11 @@ import {
 } from "../web/model.js";
 
 let seq = 0;
-function round({ plant = null, site = 0, side = "atk", map = "lotus", won = true, casts = [], kills = [], sid = "s1" } = {}) {
+function round({ plant = null, site = 0, side = "atk", map = "lotus", won = true, casts = [], kills = [], sid = "s1", comp = [] } = {}) {
   seq += 1;
   return {
     sid, game: "g1", n: seq, map, patch: "12.11", date: "2026-07-13", event: "GC", opp: "Opp", oppId: "o1",
-    side, won, end: 90, fk: null, comp: [], casts, kills,
+    side, won, end: 90, fk: null, comp, casts, kills,
     plant: plant === null ? null : [plant, site, 0, 0],
   };
 }
@@ -78,6 +78,18 @@ test("filters combine", () => {
   const rs = [round({ map: "lotus" }), round({ map: "haven" }), round({ map: "lotus", side: "def" })];
   assert.equal(applyFilters(rs, { map: "lotus", side: "atk" }).length, 1);
   assert.equal(applyFilters(rs, {}).length, 3);
+});
+
+test("agent filter matches rounds containing the agent", () => {
+  const rs = [
+    round({ comp: ["sova", "jett", "omen", "killjoy", "kayo"] }),
+    round({ comp: ["cypher", "jett", "omen", "viper", "raze"] }),
+    round({ comp: ["sova", "neon", "breach", "clove", "cypher"] }),
+  ];
+  assert.equal(applyFilters(rs, { agent: "sova" }).length, 2);
+  assert.equal(applyFilters(rs, { agent: "jett" }).length, 2);
+  assert.equal(applyFilters(rs, { agent: "viper" }).length, 1);
+  assert.equal(applyFilters(rs, { agent: "sage" }).length, 0);
 });
 
 test("cards state the number of rounds behind them", () => {

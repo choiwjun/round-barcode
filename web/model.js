@@ -26,7 +26,8 @@ export function applyFilters(rounds, f) {
       (!f.side || r.side === f.side) &&
       (!f.opp || r.oppId === f.opp) &&
       (!f.event || r.event === f.event) &&
-      (!f.patch || r.patch === f.patch)
+      (!f.patch || r.patch === f.patch) &&
+      (!f.agent || (r.comp && r.comp.includes(f.agent)))
   );
 }
 

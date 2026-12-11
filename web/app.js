@@ -12,7 +12,7 @@ const COLORS = {};
 
 const state = {
   index: null, team: null,
-  f: { side: "atk", map: "", opp: "", event: "", patch: "" },
+  f: { side: "atk", map: "", opp: "", event: "", patch: "", agent: "" },
   group: null, habit: null, window: [0, 20], showOp: false, allRows: false,
 };
 
@@ -34,8 +34,9 @@ async function init() {
   teamSel.value = params.get("team") || state.index.teams[0].id;
   if (params.get("map")) state.f.map = params.get("map");
   if (params.get("side")) state.f.side = params.get("side");
+  if (params.get("agent")) state.f.agent = params.get("agent");
   teamSel.onchange = () => loadTeam(teamSel.value, true);
-  for (const k of ["map", "opp", "event", "patch"]) {
+  for (const k of ["map", "opp", "event", "patch", "agent"]) {
     $(`f-${k}`).onchange = (e) => { state.f[k] = e.target.value; resetSelection(); render(); };
   }
   $("f-side").onclick = (e) => {
@@ -56,7 +57,7 @@ function resetSelection() { state.group = null; state.habit = null; state.allRow
 
 async function loadTeam(id, reset) {
   state.team = await getJSON(`data/team/${id}.json`);
-  if (reset) { state.f = { ...state.f, map: "", opp: "", event: "", patch: "" }; }
+  if (reset) { state.f = { ...state.f, map: "", opp: "", event: "", patch: "", agent: "" }; }
   resetSelection();
   fillFilters();
   render();
@@ -75,7 +76,11 @@ function fillFilters() {
   $("f-opp").innerHTML = opts("oppId", "opponents", (v) => oppNames.get(v)).join("");
   $("f-event").innerHTML = opts("event", "events").join("");
   $("f-patch").innerHTML = opts("patch", "patches").join("");
-  for (const k of ["map", "opp", "event", "patch"]) $(`f-${k}`).value = state.f[k];
+  const agentCounts = new Map();
+  for (const r of rs) if (r.comp) for (const a of r.comp) agentCounts.set(a, (agentCounts.get(a) || 0) + 1);
+  $("f-agent").innerHTML = [`<option value="">All agents</option>`]
+    .concat([...agentCounts].sort((a, b) => b[1] - a[1]).map(([v, n]) => `<option value="${esc(v)}">${esc(titleCase(v))} (${n})</option>`)).join("");
+  for (const k of ["map", "opp", "event", "patch", "agent"]) $(`f-${k}`).value = state.f[k];
   for (const b of $("f-side").children) b.classList.toggle("on", b.dataset.v === state.f.side);
 }
 
