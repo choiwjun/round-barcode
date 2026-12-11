@@ -25,9 +25,12 @@ these files and keeps only the event types it needs:
 | `game-started-round` | round number |
 | `round-ended-freezetime` | each team's side, each player's agent, and t0 (barrier drop) |
 | `player-used-ability` | who cast what, and where (from the ability supplement when available) |
+| `player-damaged-player` | time and side of the first damage in the round |
 | `player-killed-player` | time, sides, positions, weapon, killer, victim |
 | `player-completed-plantBomb` | plant time and position |
+| `player-completed-defuseBomb` | defuse time |
 | `team-won-round` | winner and win type |
+| `game-!started-round`, `series-!started-game` | rollbacks (see *Technical restores*) |
 
 All times are measured from the barrier drop, so `0:20` means 20 seconds into
 the action phase. Buy-phase casts get negative times.
@@ -79,7 +82,7 @@ before the barrier drops in 52% of all defense rounds."*
 
 ## Evidence strength
 
-| Badge | Rounds behind the claim |
+| Badge | Rounds behind the claim (for a habit: the rounds where it appears) |
 |---|---|
 | solid | 20 or more |
 | fair | 10–19 |
@@ -98,7 +101,10 @@ are drawn and smoothed. The shape comes from where players actually stood.
 ## What we checked
 
 - Synthetic unit tests for grouping, tempo, habit search, Operator profile and
-  wording (`npm test`). They run without GRID data.
+  wording, and the Agent filter (`npm test`, 9 tests). They run without GRID data.
+- Synthetic pipeline tests for round boundaries, plants, first kills, casts,
+  site clustering and the zero-width map case (`npm run test:py`, 6 tests, with
+  warnings as errors).
 - Manual checks against known rounds: duplicate-round removal on a restored
   series, site names on Lotus and Haven, and defense wording.
 - Full extraction: 153 teams, 42,525 rounds, 13 maps.

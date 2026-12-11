@@ -130,7 +130,7 @@ export const fmtT = (t) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-// Operator profile: who holds the Op, how often it gets a kill, and where from.
+// Operator profile: who gets Operator kills, in how many rounds, and where from.
 export function operatorProfile(rounds, players) {
   const per = new Map();
   for (const r of rounds) {

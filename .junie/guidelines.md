@@ -10,7 +10,8 @@ hits, which utility they repeat, and how strong the evidence is.
 - `pipeline/aggregate.py` – builds `web/data/index.json` and `web/data/team/<id>.json`.
 - `web/model.js` – pure functions (grouping, habits, wording). Keep it free of DOM code.
 - `web/app.js` – rendering only.
-- `tests/model.test.mjs` – synthetic tests, run with `npm test`.
+- `tests/model.test.mjs` – synthetic model tests, run with `npm test`.
+- `tests/test_extract.py`, `tests/test_aggregate.py` – synthetic pipeline tests, run with `npm run test:py`.
 
 ## Hard rules (GRID data license)
 - Never add data files to git: `.zst`, `.jsonl`, `.csv`, `.parquet`, databases,

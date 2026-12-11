@@ -226,7 +226,7 @@ function renderHabits() {
         <span>${h.count} of ${h.n} rounds · ${h.matches} matches</span>
         <span>spot (${h.x}, ${h.y})</span>
         <span>those rounds won ${Math.round(h.winRate * 100)}%</span>
-        <span class="badge ${evidenceStrength(h.n)}">${evidenceStrength(h.n)}</span>
+        <span class="badge ${evidenceStrength(h.count)}">${evidenceStrength(h.count)}</span>
       </div>
     </div>`).join("");
   for (const el of $("habits").children) {

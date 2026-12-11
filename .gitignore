@@ -6,6 +6,7 @@ grid-data/
 *.parquet
 *.sqlite
 *.duckdb
+*.csv
 # Everything derived from the data (round extracts, team bundles)
 build/
 web/data/

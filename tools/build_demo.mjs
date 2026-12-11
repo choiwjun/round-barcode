@@ -18,6 +18,7 @@ const ROLES = ["controller", "initiator", "duelist", "sentinel", "other"];
 const CELLS = 48;              // utility map bins per side
 const BIN = 4, T0 = -40, T1 = 100;
 const NBINS = (T1 - T0) / BIN;
+const EV_MAX = 8; // evidence rows per habit in the public demo
 const OUTLINE = 96;            // map outline resolution (source is 192)
 
 const idx = JSON.parse(fs.readFileSync(path.join(SRC, "index.json"), "utf8"));
@@ -83,10 +84,9 @@ const teamsOut = [];
 for (const id of TEAMS) {
   const team = JSON.parse(fs.readFileSync(path.join(SRC, `team/${id}.json`), "utf8"));
   const meta = idx.teams.find((t) => t.id === id);
-  // Evidence labels only: date, opponent, map, round number, result. No events, no positions.
+  // Evidence labels only (date, opponent, map, round number, result), and only for rounds that a
+  // habit card cites. No events, no positions, no list of every round.
   const ri = new Map(team.rounds.map((r, i) => [r, i]));
-  const opps = [...new Set(team.rounds.map((r) => r.opp))];
-  const labels = team.rounds.map((r) => [r.date, opps.indexOf(r.opp), r.map, r.n, r.won ? 1 : 0]);
   const views = {}, panels = {};
   for (const side of ["atk", "def"]) {
     const sideRounds = applyFilters(team.rounds, { side });
@@ -120,7 +120,7 @@ for (const id of TEAMS) {
               agent: h.agent, ability: h.ability, x: h.x, y: h.y, radius: h.radius,
               count: h.count, n: h.n, rate: r3(h.rate), matches: h.matches, medianT: Math.round(h.medianT * 10) / 10,
               winRate: r3(h.winRate), cells: cells(onMap, frame, w, h)[ROLES.indexOf(roleOf(h.agent))],
-              ev: h.evidence.map((r) => ri.get(r)),
+              ev: [...h.evidence].sort((a, b) => a.date.localeCompare(b.date) || a.n - b.n).slice(-EV_MAX).map((r) => ri.get(r)), // most recent cited rounds only
             })),
             ops, opCells: opCells(onMap, frame),
           };
@@ -128,6 +128,11 @@ for (const id of TEAMS) {
       }
     }
   }
+  const cited = [...new Set(Object.values(panels).flatMap((p) => p.habits.flatMap((h) => h.ev)))].sort((a, b) => a - b);
+  const slot = new Map(cited.map((i, k) => [i, k]));
+  for (const p of Object.values(panels)) for (const h of p.habits) h.ev = h.ev.map((i) => slot.get(i));
+  const opps = [...new Set(cited.map((i) => team.rounds[i].opp))];
+  const labels = cited.map((i) => { const r = team.rounds[i]; return [r.date, opps.indexOf(r.opp), r.map, r.n, r.won ? 1 : 0]; });
   const out = { id, name: team.name, opps, labels, views, panels };
   const file = path.join(OUT, `data/team/${id}.json`);
   fs.writeFileSync(file, JSON.stringify(out));

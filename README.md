@@ -7,10 +7,10 @@ Before a match, a VALORANT coach scrubs hours of VOD to answer two questions: *h
 - **Round barcodes.** Every round becomes a 0:00–1:40 strip: utility casts (colored by agent role), kills, deaths and the plant. Twenty rounds side by side show a team's rhythm at a glance.
 - **Tempo groups.** Attack rounds are grouped by when the spike goes down: *Fast hit* (by 0:35), *Default* (0:35–1:05), *Late exec* (after 1:05) or *No plant*. The groups don't depend on the map, so even a small sample gives readable numbers. Pick a map and each group splits by bomb site.
 - **Utility map.** Click a group to see where the team's utility came from in the opening 20 seconds, in the buy phase, or later.
-- **Habits.** The app finds the spots that repeat: the same agent, the same ability, from the same place, in at least half of the rounds. Each card says how many rounds back it up, such as *"in 64% of Fast hit · Top site rounds (16 of 25 rounds, 6 matches)"*.
+- **Habits.** The app finds the spots that repeat: the same agent, the same ability, from the same place, in at least half of the rounds. Each card says how many rounds back it up, such as *"Viper uses Toxic Screen from the marked spot in the buy phase in 97% of Split attack rounds (75 of 77 rounds, 7 matches)"*.
 - **Evidence rounds.** Every habit lists its rounds by date, opponent, map and round number, so the coach can jump to them in the VOD.
-- **Operator profile.** Who holds the Op, how often it gets a kill, and where from.
-- **Defense view.** The same screen for the defense side: where opponents planted against this team, and the setups they place during the buy phase.
+- **Operator profile.** Who gets kills with the Operator, in how many rounds, and where from (marks on the map).
+- **Defense view.** The same screen for the defense side: where opponents planted against this team, and the setups this team places during the buy phase.
 
 Every number on screen shows its sample size. Groups with fewer than 10 rounds are marked **thin**.
 
@@ -20,7 +20,7 @@ Every number on screen shows its sample size. Groups with fewer than 10 rounds a
 
 The GRID data license allows aggregate results but not the data itself, so the public demo shows **aggregates only**:
 tempo groups with their counts, a time profile per group (utility casts per round in 4-second slices instead of one
-barcode per round), utility maps binned into a 48 x 48 grid, habit cards and evidence round labels. It is built by
+barcode per round), utility maps binned into a 48 x 48 grid, habit cards, and up to 8 evidence round labels per habit (date, opponent, map, round number, result). No kills, casts or positions of single rounds are published. It is built by
 `npm run build:demo` (`tools/build_demo.mjs`) with the same `web/model.js` functions as the full app. The full app, with
 one barcode per round and the opponent, event, patch and agent filters, runs locally (see below).
 
@@ -49,7 +49,7 @@ GRID series feeds (.jsonl.zst)          ability supplement (cast positions)
 
 ## Run it
 
-You need Python 3.12+ with `zstandard` and `numpy`, Node 20+ for the tests, and the [GRID data starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) cloned **next to** this folder, not inside it.
+You need Python 3.12+ with `zstandard` and `numpy`, Node 22+ for the tests, and the [GRID data starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) cloned **next to** this folder, not inside it.
 
 ```bash
 git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../grid-data
@@ -65,7 +65,7 @@ npm run test:py                           # pipeline tests
 npm run build:demo                        # aggregates-only demo in build/demo-site/
 ```
 
-`?team=<GRID team id>&map=lotus&side=def` opens a team, a map and a side directly. Cloud9 GC is team `3429`.
+`?team=<GRID team id>&map=lotus&side=def&agent=sova` opens a team, a map, a side and an agent filter directly. Cloud9 GC is team `3429`.
 
 ## Data license
 
