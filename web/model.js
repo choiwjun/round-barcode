@@ -125,6 +125,18 @@ export function habitSentence(team, group, h, side, where = "") {
   return `${team} ${titleCase(h.agent)} uses ${titleCase(h.ability)} from the marked spot ${when} in ${pct}% of ${scope}${where}`;
 }
 
+// Plain-text note for pasting into a scouting doc.
+export function habitNote(sentence, h) {
+  const lines = [
+    `${sentence}.`,
+    `${Math.round(h.rate * 100)}% · ${h.count} of ${h.n} rounds · ${h.matches} matches · ` +
+      `those rounds won ${Math.round(h.winRate * 100)}% · evidence: ${evidenceStrength(h.count)}`,
+    "Rounds:",
+    ...h.evidence.map((r) => `- ${r.date} vs ${r.opp}, ${titleCase(r.map)}, round ${r.n}, ${r.won ? "WIN" : "LOSS"}`),
+  ];
+  return lines.join("\n");
+}
+
 export const fmtT = (t) => {
   const s = Math.max(0, Math.round(t));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;

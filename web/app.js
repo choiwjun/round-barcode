@@ -1,5 +1,5 @@
 import {
-  applyFilters, groupRounds, findHabits, habitSentence, operatorProfile,
+  applyFilters, groupRounds, findHabits, habitSentence, habitNote, operatorProfile,
   evidenceStrength, roleOf, titleCase, fmtT,
 } from "./model.js";
 
@@ -208,12 +208,18 @@ function drawBarcode(cv, r) {
   if (r.end <= T_MAX) { c.fillStyle = "#e6edf3"; c.fillRect(X(r.end), 0, 1, h); }
 }
 
-function renderHabits() {
-  const { habits, map, onMap, sel } = state.view;
+function habitScope() {
+  const { map, sel } = state.view;
   const g = state.view.groups.find((x) => x.key === state.group) ||
     { label: state.f.side === "atk" ? "all attack" : "all defense", n: sel.length };
-  if (!onMap.length) { $("habits").innerHTML = `<div class="empty">No rounds to read.</div>`; return; }
   const scope = map && !state.f.map ? ` on ${titleCase(map)}` : "";
+  return { g, scope };
+}
+
+function renderHabits() {
+  const { habits, onMap } = state.view;
+  const { g, scope } = habitScope();
+  if (!onMap.length) { $("habits").innerHTML = `<div class="empty">No rounds to read.</div>`; return; }
   if (!habits.length) {
     $("habits").innerHTML = `<div class="empty">No spot repeats in half the rounds${scope} (n=${onMap.length}). Try another window or group.</div>`;
     return;
@@ -251,7 +257,20 @@ function renderEvidence() {
   $("evidence").innerHTML = `<table><tr><th>Date</th><th>Opponent</th><th>Map</th><th class="num">Round</th><th>Result</th></tr>` +
     h.evidence.map((r) => `<tr><td>${r.date}</td><td>${esc(r.opp)}</td><td>${titleCase(r.map)}</td>
       <td class="num">${r.n}</td><td class="res ${r.won ? "w" : "l"}">${r.won ? "WIN" : "LOSS"}</td></tr>`).join("") + `</table>`;
+  const btn = $("copy-note");
+  btn.textContent = "Copy note";
+  clearTimeout(copyTimer);
+  btn.onclick = async () => {
+    const { g, scope } = habitScope();
+    const note = habitNote(habitSentence(state.team.name, g, h, state.f.side, scope), h);
+    let label;
+    try { await navigator.clipboard.writeText(note); label = "Copied"; } catch { label = "Copy failed"; }
+    btn.textContent = label;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { btn.textContent = "Copy note"; }, 1500);
+  };
 }
+let copyTimer = 0;
 
 // ---------- map ----------
 function drawMap() {

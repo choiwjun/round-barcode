@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  applyFilters, groupRounds, findHabits, operatorProfile, tempoOf, habitSentence, evidenceStrength,
+  applyFilters, groupRounds, findHabits, operatorProfile, tempoOf, habitSentence, evidenceStrength, habitNote,
 } from "../web/model.js";
 
 let seq = 0;
@@ -99,4 +99,31 @@ test("cards state the number of rounds behind them", () => {
   assert.equal(evidenceStrength(25), "solid");
   assert.equal(evidenceStrength(12), "fair");
   assert.equal(evidenceStrength(4), "thin");
+});
+
+test("habit note is plain text with sample sizes and evidence rounds", () => {
+  const h = {
+    rate: 0.64, count: 12, n: 19, matches: 4, winRate: 0.583,
+    evidence: [
+      { date: "2026-07-13", opp: "Opp A", map: "lotus", n: 3, won: true },
+      { date: "2026-07-14", opp: "Opp B", map: "ice-box", n: 11, won: false },
+    ],
+  };
+  const note = habitNote("Team X Sova uses Recon from the marked spot around 0:08 in 64% of Fast hit rounds", h);
+  assert.equal(note, [
+    "Team X Sova uses Recon from the marked spot around 0:08 in 64% of Fast hit rounds.",
+    "64% \u00b7 12 of 19 rounds \u00b7 4 matches \u00b7 those rounds won 58% \u00b7 evidence: fair",
+    "Rounds:",
+    "- 2026-07-13 vs Opp A, Lotus, round 3, WIN",
+    "- 2026-07-14 vs Opp B, Ice Box, round 11, LOSS",
+  ].join("\n"));
+});
+
+test("habit note with no evidence still lists the Rounds header", () => {
+  const h = { rate: 0.5, count: 5, n: 10, matches: 1, winRate: 0, evidence: [] };
+  const lines = habitNote("S", h).split("\n");
+  assert.equal(lines[0], "S.");
+  assert.match(lines[1], /evidence: thin$/);
+  assert.equal(lines[2], "Rounds:");
+  assert.equal(lines.length, 3);
 });
