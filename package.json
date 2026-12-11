@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "test:py": "python3 -W error -m unittest discover -s tests -p \"test_*.py\"",
-    "serve": "python3 tools/serve.py 8731"
+    "serve": "python3 tools/serve.py 8731",
+    "build:demo": "node tools/build_demo.mjs"
   }
 }

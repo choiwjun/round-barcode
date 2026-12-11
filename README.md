@@ -14,6 +14,16 @@ Before a match, a VALORANT coach scrubs hours of VOD to answer two questions: *h
 
 Every number on screen shows its sample size. Groups with fewer than 10 rounds are marked **thin**.
 
+## Live demo
+
+**https://choiwjun.github.io/round-barcode-demo/** (Cloud9 GC, four of its 2026 opponents, and Cloud9)
+
+The GRID data license allows aggregate results but not the data itself, so the public demo shows **aggregates only**:
+tempo groups with their counts, a time profile per group (utility casts per round in 4-second slices instead of one
+barcode per round), utility maps binned into a 48 x 48 grid, habit cards and evidence round labels. It is built by
+`npm run build:demo` (`tools/build_demo.mjs`) with the same `web/model.js` functions as the full app. The full app, with
+one barcode per round and the opponent, event, patch and agent filters, runs locally (see below).
+
 ## How it works
 
 ```
@@ -52,6 +62,7 @@ python pipeline/aggregate.py              # writes web/data/
 npm run serve                             # http://localhost:8731/?team=3429
 npm test                                  # web model tests
 npm run test:py                           # pipeline tests
+npm run build:demo                        # aggregates-only demo in build/demo-site/
 ```
 
 `?team=<GRID team id>&map=lotus&side=def` opens a team, a map and a side directly. Cloud9 GC is team `3429`.
