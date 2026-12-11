@@ -44,6 +44,7 @@ async function init() {
     state.f.side = e.target.dataset.v;
     state.window = state.f.side === "def" ? [-40, 0] : [0, 20];
     $("f-window").value = state.window.join(",");
+    for (const b of $("f-side").children) b.classList.toggle("on", b.dataset.v === state.f.side);
     resetSelection(); render();
   };
   $("f-window").onchange = (e) => { state.window = e.target.value.split(",").map(Number); state.habit = null; render(); };
